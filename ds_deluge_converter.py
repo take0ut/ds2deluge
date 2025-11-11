@@ -462,85 +462,52 @@ class Converter:
 def main():
     """Main entry point"""
     parser = argparse.ArgumentParser(
-        description='Convert between Decent Sampler and Deluge multisample formats'
+        description='Convert Decent Sampler presets to Deluge multisample format'
     )
     
-    subparsers = parser.add_subparsers(dest='command', help='Conversion direction')
-    
-    # DS to Deluge
-    ds2deluge = subparsers.add_parser('ds2deluge', help='Convert Decent Sampler to Deluge')
-    ds2deluge.add_argument('input', type=Path, help='Input .dspreset or .dslibrary file')
-    ds2deluge.add_argument('-o', '--output', type=Path, default=Path('./deluge_output'),
-                          help='Output directory for XML files (default: ./deluge_output)')
-    ds2deluge.add_argument('-s', '--samples-dir', default='SAMPLES/Multisamples',
-                          help='Base path for samples in Deluge XML (default: SAMPLES/Multisamples)')
-    ds2deluge.add_argument('--copy-samples', action='store_true',
-                          help='Copy and organize sample files automatically')
-    ds2deluge.add_argument('--samples-output', type=Path, default=None,
-                          help='Where to copy samples (default: {output}/samples)')
-
-    
-    # Deluge to DS
-    deluge2ds = subparsers.add_parser('deluge2ds', help='Convert Deluge to Decent Sampler')
-    deluge2ds.add_argument('input', type=Path, help='Input Deluge .XML file')
-    deluge2ds.add_argument('-o', '--output', type=Path, default=Path('./ds_output'),
-                          help='Output directory (default: ./ds_output)')
-    deluge2ds.add_argument('-s', '--samples-dir', type=Path, default=None,
-                          help='Directory containing samples (optional)')
+    parser.add_argument('input', type=Path, help='Input .dspreset or .dslibrary file')
+    parser.add_argument('-o', '--output', type=Path, default=Path('./deluge_output'),
+                       help='Output directory for XML files (default: ./deluge_output)')
+    parser.add_argument('-s', '--samples-dir', default='SAMPLES/Multisamples',
+                       help='Base path for samples in Deluge XML (default: SAMPLES/Multisamples)')
+    parser.add_argument('--copy-samples', action='store_true',
+                       help='Copy and organize sample files automatically')
+    parser.add_argument('--samples-output', type=Path, default=None,
+                       help='Where to copy samples (default: {output}/samples)')
     
     args = parser.parse_args()
     
-    if not args.command:
-        parser.print_help()
-        return
-    
     try:
-        if args.command == 'ds2deluge':
-            if not args.input.exists():
-                print(f"Error: Input file not found: {args.input}")
-                sys.exit(1)
-            
-            # Determine samples output directory
-            samples_out = args.samples_output
-            if args.copy_samples and not samples_out:
-                samples_out = args.output / "samples"
-            
-            Converter.ds_to_deluge(args.input, args.output, args.samples_dir,
-                                  args.copy_samples, samples_out)
-            
-            print("\n" + "="*60)
-            print("Conversion complete!")
-            print("="*60)
-            
-            if args.copy_samples:
-                print(f"\nFiles created:")
-                print(f"1. XML files: {args.output}/")
-                print(f"2. Organized samples: {samples_out}/")
-                print(f"\nNext steps:")
-                print(f"1. Copy XML files from {args.output}/ to your Deluge's SYNTHS/ folder")
-                print(f"2. Copy sample folders from {samples_out}/ to your Deluge's {args.samples_dir}/ folder")
-            else:
-                print(f"\nNext steps:")
-                print(f"1. Copy the XML files from {args.output}/ to your Deluge's SYNTHS/ folder")
-                print(f"2. Copy the sample files to your Deluge's {args.samples_dir}/ folder")
-                print(f"   (maintaining the subfolder structure)")
-                print(f"\nTip: Use --copy-samples to automatically organize sample files!")
-            
-        elif args.command == 'deluge2ds':
-            if not args.input.exists():
-                print(f"Error: Input file not found: {args.input}")
-                sys.exit(1)
-            
-            Converter.deluge_to_ds(args.input, args.output, args.samples_dir)
-            
-            print("\n" + "="*60)
-            print("Conversion complete!")
-            print("="*60)
+        if not args.input.exists():
+            print(f"Error: Input file not found: {args.input}")
+            sys.exit(1)
+        
+        # Determine samples output directory
+        samples_out = args.samples_output
+        if args.copy_samples and not samples_out:
+            samples_out = args.output / "samples"
+        
+        Converter.ds_to_deluge(args.input, args.output, args.samples_dir,
+                              args.copy_samples, samples_out)
+        
+        print("\n" + "="*60)
+        print("Conversion complete!")
+        print("="*60)
+        
+        if args.copy_samples:
+            print(f"\nFiles created:")
+            print(f"1. XML files: {args.output}/")
+            print(f"2. Organized samples: {samples_out}/")
             print(f"\nNext steps:")
-            print(f"1. The .dspreset file is in {args.output}/")
-            print(f"2. Copy the sample files to the same directory as the .dspreset")
-            print(f"3. Load the .dspreset in Decent Sampler")
-            
+            print(f"1. Copy XML files from {args.output}/ to your Deluge's SYNTHS/ folder")
+            print(f"2. Copy sample folders from {samples_out}/ to your Deluge's {args.samples_dir}/ folder")
+        else:
+            print(f"\nNext steps:")
+            print(f"1. Copy the XML files from {args.output}/ to your Deluge's SYNTHS/ folder")
+            print(f"2. Copy the sample files to your Deluge's {args.samples_dir}/ folder")
+            print(f"   (maintaining the subfolder structure)")
+            print(f"\nTip: Use --copy-samples to automatically organize sample files!")
+        
     except Exception as e:
         print(f"\nError during conversion: {e}")
         import traceback

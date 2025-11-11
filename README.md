@@ -1,15 +1,15 @@
-# Decent Sampler ↔ Deluge Converter
+# Decent Sampler → Deluge Converter
 
-A Python application for bidirectional conversion between Decent Sampler (.dspreset/.dslibrary) and Synthstrom Deluge multisample instrument formats.
+A Python CLI tool for converting Decent Sampler presets (.dspreset/.dslibrary) to Synthstrom Deluge multisample instrument format.
 
 ## Features
 
 - ✅ Convert Decent Sampler presets to Deluge multisamples
-- ✅ Convert Deluge multisamples to Decent Sampler format
 - ✅ Support for .dslibrary files (multiple presets)
 - ✅ Preserves pitch mappings and sample zones
 - ✅ Handles tuning/cents adjustments
 - ✅ Automatic MIDI note range calculation
+- ✅ Optional sample file organization and copying
 
 ## Installation
 
@@ -17,13 +17,27 @@ A Python application for bidirectional conversion between Decent Sampler (.dspre
 - Python 3.7 or higher
 - No external dependencies (uses standard library only)
 
-### Setup
+### Install from PyPI (when published)
 ```bash
-# Make the script executable (Linux/Mac)
-chmod +x ds_deluge_converter.py
+pip install ds-deluge-converter
+```
 
-# Or run with python
-python ds_deluge_converter.py --help
+### Install from source
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/ds-deluge-converter.git
+cd ds-deluge-converter
+
+# Install in development mode
+pip install -e .
+
+# Or install normally
+pip install .
+```
+
+### Verify installation
+```bash
+ds-deluge-converter --help
 ```
 
 ## Usage
@@ -31,24 +45,29 @@ python ds_deluge_converter.py --help
 ### Convert Decent Sampler → Deluge
 
 ```bash
-python ds_deluge_converter.py ds2deluge <input.dspreset> [options]
+ds-deluge-converter <input.dspreset> [options]
 ```
 
 **Options:**
 - `-o, --output DIR` - Output directory (default: ./deluge_output)
 - `-s, --samples-dir PATH` - Base path for samples in Deluge (default: SAMPLES/Multisamples)
+- `--copy-samples` - Copy and organize sample files automatically
+- `--samples-output DIR` - Where to copy samples (default: {output}/samples)
 
 **Examples:**
 
 ```bash
 # Convert a single preset
-python ds_deluge_converter.py ds2deluge MyPiano.dspreset -o ./deluge_synths
+ds-deluge-converter MyPiano.dspreset -o ./deluge_synths
 
 # Convert a library with multiple presets
-python ds_deluge_converter.py ds2deluge MyLibrary.dslibrary -o ./deluge_synths
+ds-deluge-converter MyLibrary.dslibrary -o ./deluge_synths
 
 # Specify custom sample base path
-python ds_deluge_converter.py ds2deluge Piano.dspreset -o ./output -s SAMPLES/Custom
+ds-deluge-converter Piano.dspreset -o ./output -s SAMPLES/Custom
+
+# Copy and organize samples automatically
+ds-deluge-converter Piano.dspreset --copy-samples --samples-output ./my_samples
 ```
 
 **What happens:**
@@ -57,6 +76,7 @@ python ds_deluge_converter.py ds2deluge Piano.dspreset -o ./output -s SAMPLES/Cu
 3. Converts to Deluge's sampleRanges format
 4. Creates XML files in Deluge format
 5. If input is .dslibrary, creates separate XML files for each preset
+6. Optionally copies and organizes sample files
 
 **Output structure:**
 ```
@@ -65,30 +85,19 @@ deluge_output/
 └── MyStrings.XML         # Another preset (if from .dslibrary)
 ```
 
-### Convert Deluge → Decent Sampler
-
-```bash
-python ds_deluge_converter.py deluge2ds <input.XML> [options]
+**With --copy-samples:**
 ```
+deluge_output/
+├── MyPiano.XML
+└── MyStrings.XML
 
-**Options:**
-- `-o, --output DIR` - Output directory (default: ./ds_output)
-- `-s, --samples-dir DIR` - Directory containing samples (optional)
-
-**Examples:**
-
-```bash
-# Convert a Deluge preset
-python ds_deluge_converter.py deluge2ds SYNTH001.XML -o ./ds_presets
-
-# With samples directory specified
-python ds_deluge_converter.py deluge2ds SYNTH001.XML -o ./ds_presets -s ./samples
-```
-
-**Output structure:**
-```
-ds_output/
-└── SYNTH001.dspreset     # Decent Sampler preset
+samples/
+├── MyPiano/
+│   ├── sample1.wav
+│   └── sample2.wav
+└── MyStrings/
+    ├── sample1.wav
+    └── sample2.wav
 ```
 
 ## Understanding the Formats
@@ -147,32 +156,18 @@ Deluge uses XML with:
 
 ## Workflow Examples
 
-### Example 1: Converting a Decent Sampler Library
+### Example: Converting a Decent Sampler Library
 
 ```bash
 # 1. Download a Decent Sampler library (e.g., from Pianobook)
 wget https://example.com/MyPiano.dslibrary
 
-# 2. Convert to Deluge format
-python ds_deluge_converter.py ds2deluge MyPiano.dslibrary -o ./deluge_presets
+# 2. Convert to Deluge format with automatic sample organization
+ds-deluge-converter MyPiano.dslibrary -o ./deluge_presets --copy-samples
 
 # 3. Copy files to Deluge SD card
-# Copy XML files to: /SYNTHS/
-# Copy sample folders to: /SAMPLES/Multisamples/
-```
-
-### Example 2: Sharing Deluge Multisamples as Decent Sampler
-
-```bash
-# 1. Export from Deluge
-# Copy the synth XML from your Deluge's SYNTHS folder
-
-# 2. Convert to Decent Sampler
-python ds_deluge_converter.py deluge2ds MySynth.XML -o ./ds_export
-
-# 3. Package for distribution
-# Copy your samples to the ds_export folder
-# Share the .dspreset file with samples
+# Copy XML files from ./deluge_presets/ to: /SYNTHS/
+# Copy sample folders from ./deluge_presets/samples/ to: /SAMPLES/Multisamples/
 ```
 
 ## Technical Details
@@ -202,12 +197,6 @@ Both formats use MIDI note numbers (0-127):
 3. Uses `hiNote` as `rangeTopNote`
 4. Preserves tuning as `cents`
 
-**Deluge → DS:**
-1. Reads sampleRanges from oscillator 1
-2. Calculates `rootNote` as: `60 + transpose`
-3. Determines `loNote` from previous `rangeTopNote + 1`
-4. Uses `rangeTopNote` as `hiNote`
-
 ### File Paths
 
 The converter handles sample file paths intelligently:
@@ -220,13 +209,13 @@ The converter handles sample file paths intelligently:
 ### Current Limitations
 - Only converts sample mappings (no effects, envelopes, LFOs)
 - Velocity layers require manual setup in Decent Sampler groups
-- Deluge conversion focuses on OSC1 (multisamples)
 - Loop points are not fully preserved
 - No support for Decent Sampler round-robin sequencing
+- One-way conversion only (Decent Sampler → Deluge)
 
 ### Workarounds
 - **Velocity layers**: Use multiple Decent Sampler groups, then manually configure on Deluge
-- **Effects**: Apply separately in each environment
+- **Effects**: Apply separately in Deluge
 - **Complex mappings**: May require manual XML editing
 
 ## Troubleshooting
@@ -235,11 +224,13 @@ The converter handles sample file paths intelligently:
 - Ensure sample files are in the correct location relative to the preset
 - For .dslibrary files, samples are extracted automatically
 - Check that sample file extensions match (.wav, .aif, etc.)
+- Use `--copy-samples` to automatically organize files
 
 ### Deluge shows "FILE" error
 - Verify sample paths in the XML match your SD card structure
 - Check that samples are in the correct folder
 - Ensure proper subfolder structure under SAMPLES/Multisamples/
+- Use `--copy-samples` to ensure correct organization
 
 ### Missing notes or incorrect pitch
 - Verify the original preset's note mappings
@@ -265,7 +256,7 @@ Edit the XML after conversion to customize sample locations:
 ```bash
 # Convert all .dspreset files in a directory
 for file in *.dspreset; do
-    python ds_deluge_converter.py ds2deluge "$file" -o ./deluge_batch
+    ds-deluge-converter "$file" -o ./deluge_batch
 done
 ```
 
@@ -300,10 +291,12 @@ This tool is provided as-is for the music production community. Feel free to mod
 
 ### Version 1.0.0
 - Initial release
-- Bidirectional conversion support
+- Decent Sampler → Deluge conversion
 - .dslibrary multi-preset support
 - Basic pitch and range mapping
 - Command-line interface
+- Installable Python package
+- Automatic sample file organization
 
 ---
 
