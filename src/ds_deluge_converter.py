@@ -370,7 +370,7 @@ def main():
         description='Convert Decent Sampler presets to Deluge multisample format'
     )
     
-    parser.add_argument('input', type=Path, help='Input .dspreset or .dslibrary file')
+    parser.add_argument('input', type=Path, help='Input .dspreset file, .dslibrary file, or directory containing .dslibrary files')
     parser.add_argument('-o', '--output', type=Path, default=Path('./deluge_output'),
                        help='Output directory for XML files (default: ./deluge_output)')
     parser.add_argument('-s', '--samples-dir', default='SAMPLES/Multisamples',
@@ -384,7 +384,7 @@ def main():
     
     try:
         if not args.input.exists():
-            print(f"Error: Input file not found: {args.input}")
+            print(f"Error: Input path not found: {args.input}")
             sys.exit(1)
         
         # Determine samples output directory
@@ -392,8 +392,28 @@ def main():
         if args.copy_samples and not samples_out:
             samples_out = args.output / "samples"
         
-        Converter.ds_to_deluge(args.input, args.output, args.samples_dir,
-                              args.copy_samples, samples_out)
+        # Check if input is a directory
+        if args.input.is_dir():
+            # Find all .dslibrary files in the directory
+            dslibrary_files = list(args.input.glob("*.dslibrary"))
+            
+            if not dslibrary_files:
+                print(f"Error: No .dslibrary files found in directory: {args.input}")
+                sys.exit(1)
+            
+            print(f"Found {len(dslibrary_files)} .dslibrary files in directory")
+            print("="*60)
+            
+            # Process each .dslibrary file
+            for library_file in dslibrary_files:
+                print(f"\nProcessing library: {library_file.name}")
+                print("-" * 40)
+                Converter.ds_to_deluge(library_file, args.output, args.samples_dir,
+                                      args.copy_samples, samples_out)
+        else:
+            # Single file
+            Converter.ds_to_deluge(args.input, args.output, args.samples_dir,
+                                  args.copy_samples, samples_out)
         
         print("\n" + "="*60)
         print("Conversion complete!")
