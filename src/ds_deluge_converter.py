@@ -239,6 +239,10 @@ class Converter:
         is_library = ds_preset_path.suffix.lower() == '.dslibrary'
         
         if is_library:
+            # Create subfolder named after the library
+            library_name = ds_preset_path.stem
+            library_output_dir = output_dir / library_name
+            
             # Extract the library
             temp_dir = output_dir / "temp_extract"
             temp_dir.mkdir(parents=True, exist_ok=True)
@@ -255,12 +259,18 @@ class Converter:
                 return
             
             print(f"Found {len(dspreset_files)} presets in library")
+            print(f"Creating library folder: {library_name}")
+            
+            # Adjust samples output directory for library
+            library_samples_output = None
+            if copy_samples and samples_output_dir:
+                library_samples_output = samples_output_dir / library_name
             
             # Convert each preset
             for preset_file in dspreset_files:
                 Converter._convert_single_preset(
-                    preset_file, output_dir, samples_base_dir, temp_dir,
-                    copy_samples, samples_output_dir
+                    preset_file, library_output_dir, samples_base_dir, temp_dir,
+                    copy_samples, library_samples_output
                 )
             
             # Clean up
@@ -454,13 +464,16 @@ def main():
         if args.copy_samples:
             print(f"\nFiles created:")
             print(f"1. XML files: {args.output}/")
+            print(f"   (Libraries are organized in subfolders)")
             print(f"2. Organized samples: {samples_out}/")
             print(f"\nNext steps:")
             print(f"1. Copy XML files from {args.output}/ to your Deluge's SYNTHS/ folder")
+            print(f"   (You can copy entire library subfolders to maintain organization)")
             print(f"2. Copy sample folders from {samples_out}/ to your Deluge's {args.samples_dir}/ folder")
         else:
             print(f"\nNext steps:")
             print(f"1. Copy the XML files from {args.output}/ to your Deluge's SYNTHS/ folder")
+            print(f"   (Libraries are organized in subfolders for easy management)")
             print(f"2. Copy the sample files to your Deluge's {args.samples_dir}/ folder")
             print(f"   (maintaining the subfolder structure)")
             print(f"\nTip: Use --copy-samples to automatically organize sample files!")
