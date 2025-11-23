@@ -15,11 +15,11 @@ A Python CLI tool for converting Decent Sampler presets (.dspreset/.dslibrary) t
 
 ### Requirements
 - Python 3.7 or higher
-- No external dependencies (uses standard library only)
+- tkinterdnd2 (for GUI drag-and-drop functionality)
 
 ### Install from PyPI (when published)
 ```bash
-pip install ds-deluge-converter
+pip install ds2deluge
 ```
 
 ### Install from source
@@ -37,12 +37,29 @@ pip install .
 
 ### Verify installation
 ```bash
+# Command line version
 ds-deluge-converter --help
+
+# GUI version
+ds-deluge-converter-gui
 ```
 
 ## Usage
 
-### Convert Decent Sampler → Deluge
+### GUI Version (Recommended)
+
+Launch the graphical interface:
+```bash
+ds-deluge-converter-gui
+```
+
+The GUI provides:
+- **Drag & Drop**: Drop .dslibrary files or directories directly onto the interface
+- **Batch Processing**: Convert multiple libraries to a single output folder
+- **Visual Progress**: Real-time conversion status and detailed logging
+- **Easy Configuration**: Point-and-click settings for output paths and options
+
+### Command Line Version
 
 ```bash
 ds-deluge-converter <input.dspreset> [options]
@@ -158,6 +175,14 @@ Deluge uses XML with:
 
 ### Example: Converting a Decent Sampler Library
 
+**Using the GUI (Recommended):**
+1. Launch `ds-deluge-converter-gui`
+2. Drag and drop .dslibrary files into the interface
+3. Configure output directory and settings
+4. Click "Convert All"
+5. Copy the generated files to your Deluge SD card as instructed
+
+**Using Command Line:**
 ```bash
 # 1. Download a Decent Sampler library (e.g., from Pianobook)
 wget https://example.com/MyPiano.dslibrary

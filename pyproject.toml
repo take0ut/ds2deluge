@@ -27,9 +27,13 @@ classifiers = [
     "Topic :: Multimedia :: Sound/Audio",
     "Topic :: Utilities",
 ]
+dependencies = [
+    "tkinterdnd2>=0.3.0"
+]
 
 [project.scripts]
-ds-deluge-converter = "ds_deluge_converter.main:main"
+ds-deluge-converter = "ds_deluge_converter:main"
+ds-deluge-converter-gui = "ds_deluge_converter_gui:main"
 
 [project.urls]
 Homepage = "https://github.com/yourusername/ds-deluge-converter"
