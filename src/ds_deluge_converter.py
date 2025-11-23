@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import List, Dict, Optional, Tuple
 import zipfile
 import shutil
+import re
 
 
 class DecentSamplerPreset:
@@ -26,6 +27,37 @@ class DecentSamplerPreset:
         
         if filepath:
             self.load(filepath)
+    
+    @staticmethod
+    def extract_number(value: str, default: float = 0.0) -> float:
+        """Extract a number from a string that might contain non-numeric characters
+        
+        Args:
+            value: String that might contain a number (e.g., "4db", "1.5", "-2.3")
+            default: Default value if no number is found
+            
+        Returns:
+            Extracted number as float, or default if no number found
+        """
+        if not value:
+            return default
+            
+        # Try direct conversion first (most common case)
+        try:
+            return float(value)
+        except ValueError:
+            pass
+        
+        # Use regex to extract number (including decimals and negative)
+        match = re.search(r'-?\d+\.?\d*', str(value))
+        if match:
+            try:
+                return float(match.group())
+            except ValueError:
+                pass
+        
+        # If no number found, return default
+        return default
     
     def load(self, filepath: Path):
         """Load a Decent Sampler preset file"""
@@ -44,27 +76,27 @@ class DecentSamplerPreset:
             for group in groups_elem.findall('group'):
                 group_data = {
                     'name': group.get('name', ''),
-                    'volume': float(group.get('volume', '0')),
-                    'pan': float(group.get('pan', '0')),
+                    'volume': self.extract_number(group.get('volume', '0'), 0.0),
+                    'pan': self.extract_number(group.get('pan', '0'), 0.0),
                     'samples': []
                 }
                 
                 for sample in group.findall('sample'):
                     sample_data = {
                         'path': sample.get('path', ''),
-                        'rootNote': int(sample.get('rootNote', '60')),
-                        'loNote': int(sample.get('loNote', sample.get('rootNote', '0'))),
-                        'hiNote': int(sample.get('hiNote', sample.get('rootNote', '127'))),
-                        'loVel': int(sample.get('loVel', '0')),
-                        'hiVel': int(sample.get('hiVel', '127')),
-                        'volume': float(sample.get('volume', '0')),
-                        'pan': float(sample.get('pan', '0')),
-                        'tuning': float(sample.get('tuning', '0')),
-                        'start': int(sample.get('start', '0')),
-                        'end': int(sample.get('end', '-1')),
+                        'rootNote': int(self.extract_number(sample.get('rootNote', '60'), 60)),
+                        'loNote': int(self.extract_number(sample.get('loNote', sample.get('rootNote', '0')), 0)),
+                        'hiNote': int(self.extract_number(sample.get('hiNote', sample.get('rootNote', '127')), 127)),
+                        'loVel': int(self.extract_number(sample.get('loVel', '0'), 0)),
+                        'hiVel': int(self.extract_number(sample.get('hiVel', '127'), 127)),
+                        'volume': self.extract_number(sample.get('volume', '0'), 0.0),
+                        'pan': self.extract_number(sample.get('pan', '0'), 0.0),
+                        'tuning': self.extract_number(sample.get('tuning', '0'), 0.0),
+                        'start': int(self.extract_number(sample.get('start', '0'), 0)),
+                        'end': int(self.extract_number(sample.get('end', '-1'), -1)),
                         'loopEnabled': sample.get('loopEnabled', 'false').lower() == 'true',
-                        'loopStart': int(sample.get('loopStart', '0')),
-                        'loopEnd': int(sample.get('loopEnd', '-1')),
+                        'loopStart': int(self.extract_number(sample.get('loopStart', '0'), 0)),
+                        'loopEnd': int(self.extract_number(sample.get('loopEnd', '-1'), -1)),
                     }
                     group_data['samples'].append(sample_data)
                 
