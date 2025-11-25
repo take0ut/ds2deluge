@@ -1,0 +1,141 @@
+name: Build Installers
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+          pip install -e .
+
+      - name: Build CLI executable
+        run: pyinstaller ds2deluge.spec
+
+      - name: Build GUI executable
+        run: pyinstaller ds2deluge-gui.spec
+
+      - name: Create distribution archive
+        run: |
+          mkdir dist/ds2deluge-windows
+          move dist/ds2deluge.exe dist/ds2deluge-windows/
+          move dist/ds2deluge-gui.exe dist/ds2deluge-windows/
+          copy README.md dist/ds2deluge-windows/
+          cd dist
+          7z a ds2deluge-windows.zip ds2deluge-windows
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ds2deluge-windows
+          path: dist/ds2deluge-windows.zip
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+          pip install -e .
+
+      - name: Build CLI executable
+        run: pyinstaller ds2deluge.spec
+
+      - name: Build GUI app bundle
+        run: pyinstaller ds2deluge-gui.spec
+
+      - name: Create distribution archive
+        run: |
+          mkdir -p dist/ds2deluge-macos
+          cp dist/ds2deluge dist/ds2deluge-macos/
+          cp -r dist/DS2Deluge.app dist/ds2deluge-macos/
+          cp README.md dist/ds2deluge-macos/
+          cd dist
+          zip -r ds2deluge-macos.zip ds2deluge-macos
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ds2deluge-macos
+          path: dist/ds2deluge-macos.zip
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+          pip install -e .
+
+      - name: Build CLI executable
+        run: pyinstaller ds2deluge.spec
+
+      - name: Build GUI executable
+        run: pyinstaller ds2deluge-gui.spec
+
+      - name: Create distribution archive
+        run: |
+          mkdir -p dist/ds2deluge-linux
+          cp dist/ds2deluge dist/ds2deluge-linux/
+          cp dist/ds2deluge-gui dist/ds2deluge-linux/
+          cp README.md dist/ds2deluge-linux/
+          cd dist
+          tar -czf ds2deluge-linux.tar.gz ds2deluge-linux
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ds2deluge-linux
+          path: dist/ds2deluge-linux.tar.gz
+
+  create-release:
+    needs: [build-windows, build-macos, build-linux]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            artifacts/ds2deluge-windows/ds2deluge-windows.zip
+            artifacts/ds2deluge-macos/ds2deluge-macos.zip
+            artifacts/ds2deluge-linux/ds2deluge-linux.tar.gz
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

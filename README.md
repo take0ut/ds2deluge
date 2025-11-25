@@ -13,20 +13,28 @@ A Python CLI tool for converting Decent Sampler presets (.dspreset/.dslibrary) t
 
 ## Installation
 
-### Requirements
-- Python 3.7 or higher
-- tkinterdnd2 (for GUI drag-and-drop functionality)
+### Option 1: Download Standalone Executables (Recommended for Non-Developers)
 
-### Install from PyPI (when published)
+Download pre-built executables for your platform from the [Releases](https://github.com/yourusername/ds2deluge/releases) page:
+
+- **Windows**: `ds2deluge-windows.zip` - Extract and run `ds2deluge-gui.exe`
+- **macOS**: `ds2deluge-macos.zip` - Extract and run `DS2Deluge.app`
+- **Linux**: `ds2deluge-linux.tar.gz` - Extract and run `./ds2deluge-gui`
+
+No Python installation required!
+
+### Option 2: Install from PyPI (Python Package)
+
 ```bash
 pip install ds2deluge
 ```
 
-### Install from source
+### Option 3: Install from Source
+
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/ds-deluge-converter.git
-cd ds-deluge-converter
+git clone https://github.com/yourusername/ds2deluge.git
+cd ds2deluge
 
 # Install in development mode
 pip install -e .
@@ -35,13 +43,14 @@ pip install -e .
 pip install .
 ```
 
-### Verify installation
+### Verify Installation
+
 ```bash
 # Command line version
-ds-deluge-converter --help
+ds2deluge --help
 
 # GUI version
-ds-deluge-converter-gui
+ds2deluge-gui
 ```
 
 ## Usage
@@ -292,13 +301,95 @@ Edit the `default_params` in the script to change:
 - Envelope settings
 - Volume and pan defaults
 
+## For Developers
+
+### Building Installers Locally
+
+Use the provided build scripts to create standalone executables:
+
+**Linux/macOS:**
+```bash
+./build_installers.sh
+```
+
+**Windows:**
+```bash
+build_installers.bat
+```
+
+Or use PyInstaller directly:
+```bash
+# Install PyInstaller
+pip install pyinstaller
+
+# Build CLI version
+pyinstaller ds2deluge.spec
+
+# Build GUI version
+pyinstaller ds2deluge-gui.spec
+```
+
+### Publishing to PyPI
+
+1. Install build tools:
+   ```bash
+   pip install build twine
+   ```
+
+2. Build the package:
+   ```bash
+   python -m build
+   ```
+
+3. Test upload to TestPyPI (optional):
+   ```bash
+   twine upload --repository testpypi dist/*
+   ```
+
+4. Upload to PyPI:
+   ```bash
+   twine upload dist/*
+   ```
+
+### GitHub Actions CI/CD
+
+This project includes automated workflows for:
+
+**Build Installers** ([.github/workflows/build-installers.yml](.github/workflows/build-installers.yml)):
+- Triggered on version tags (e.g., `v1.0.0`) or manually
+- Builds Windows, macOS, and Linux executables
+- Creates GitHub releases with artifacts
+
+**Publish to PyPI** ([.github/workflows/publish-pypi.yml](.github/workflows/publish-pypi.yml)):
+- Triggered when a GitHub release is published
+- Automatically builds and publishes to PyPI
+- Uses trusted publishing (no API token needed)
+
+#### Setting up PyPI Publishing
+
+1. Go to [PyPI Trusted Publishers](https://pypi.org/manage/account/publishing/)
+2. Add your repository: `yourusername/ds2deluge`
+3. Workflow name: `publish-pypi.yml`
+4. Environment name: `pypi`
+
+#### Creating a Release
+
+To trigger builds and PyPI publishing:
+```bash
+# Tag a new version
+git tag v1.0.0
+git push origin v1.0.0
+
+# Or create a release on GitHub
+# GitHub → Releases → Create a new release
+```
+
 ## Contributing
 
 This converter is designed to be extensible. Key areas for enhancement:
 - Loop point preservation
 - Effect parameter mapping
 - Velocity layer automation
-- UI/GUI interface
 - Additional format support (SFZ, etc.)
 
 ## Resources

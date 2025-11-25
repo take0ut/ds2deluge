@@ -32,10 +32,16 @@ dependencies = [
 ]
 
 [project.scripts]
-ds-deluge-converter = "ds_deluge_converter:main"
-ds-deluge-converter-gui = "ds_deluge_converter_gui:main"
+ds2deluge = "ds_deluge_converter:main"
+ds2deluge-gui = "ds_deluge_converter_gui:main"
 
 [project.urls]
 Homepage = "https://github.com/yourusername/ds-deluge-converter"
 Repository = "https://github.com/yourusername/ds-deluge-converter"
 Issues = "https://github.com/yourusername/ds-deluge-converter/issues"
+
+[tool.setuptools]
+py-modules = ["ds_deluge_converter", "ds_deluge_converter_gui"]
+
+[tool.setuptools.package-dir]
+"" = "src"
